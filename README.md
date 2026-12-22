@@ -84,15 +84,19 @@ PYTHONPATH=src python -m lead_catcher_agent examples/sample_enquiries.json
 
 ## How it works
 
-```text
-Enquiry (name, channel, message, budget hint, urgency)
-    |
-    v
- intake  ->  qualify  ->  route  ->  propose_booking  ->  draft_reply
-                |            |              |                   |
-           score 0-100   hot/warm/cold   next weekday slot   reply template
-           + reasons
+```mermaid
+flowchart TD
+    A["A customer sends an enquiry"] --> B["The agent reads the message"]
+    B --> C["It gives the enquiry a score from 0 to 100"]
+    C --> D{"How ready is this customer?"}
+    D -->|"Hot: ready to book"| E["Suggest the next free weekday time"]
+    D -->|"Warm: interested, needs more detail"| E
+    D -->|"Cold: vague or spammy"| F["Ask for a little more detail"]
+    E --> G["Draft a friendly reply for the business to send"]
+    F --> G
 ```
+
+In plain words: every enquiry gets read, scored, and sorted, and the business gets a ready reply instead of a messy inbox.
 
 The graph is a real LangGraph `StateGraph` in `src/lead_catcher_agent/graph.py`. Each node is a small function, and the state is a plain dict, so the flow is easy to read and easy to change.
 
